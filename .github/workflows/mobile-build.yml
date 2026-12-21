@@ -8,6 +8,10 @@ on:
         description: 'Also sign the iPhone app and send it to TestFlight'
         type: boolean
         default: false
+      test_copy:
+        description: 'TestFlight build opens the IMALOO test copy, not the live app (for trying Apple payments)'
+        type: boolean
+        default: true
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -92,6 +96,9 @@ jobs:
           print("-----BEGIN PRIVATE KEY-----"); print("\n".join(textwrap.wrap(b, 64))); print("-----END PRIVATE KEY-----")
           ' > ~/private_keys/AuthKey_$KEY_ID.p8
           echo "KEY_PATH=$HOME/private_keys/AuthKey_$KEY_ID.p8" >> $GITHUB_ENV
+      - name: Open the test copy instead of the live app
+        if: inputs.test_copy
+        run: sed -i '' 's#app\.imaloo\.com\.au#imalooapp.ambiencecarewa.awesomate.dev#g' capacitor.config.json && grep url capacitor.config.json
       - run: npm ci && npx cap sync ios
       - name: Check Apple has the IMALOO app set up
         run: |
